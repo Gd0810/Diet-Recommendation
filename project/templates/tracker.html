@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calorie Tracker — DietAI</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="logo" href="/">🥦 DietAI</a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/bmi">BMI Check</a>
+      <a href="/plan">Meal Plan</a>
+      <a href="/tracker" class="active">Tracker</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <h2 class="page-title">📊 Calorie Tracker</h2>
+
+  <!-- ── Today's Summary ─────────────────────────────────────── -->
+  <div class="today-card">
+    <div class="today-header">
+      <div>
+        <h3 id="today-date">Today</h3>
+        <p class="sub" id="today-goal-text"></p>
+      </div>
+      <div class="today-ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#e5e7eb" stroke-width="12"/>
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#2E7D32" stroke-width="12"
+                  stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"
+                  id="ring-circle" transform="rotate(-90 60 60)"/>
+        </svg>
+        <div class="ring-text">
+          <div id="ring-pct">0%</div>
+          <div>of goal</div>
+        </div>
+      </div>
+    </div>
+    <div class="today-stats">
+      <div class="today-stat"><div class="ts-val" id="ts-eaten">0</div><div class="ts-lbl">Eaten (kcal)</div></div>
+      <div class="today-stat"><div class="ts-val" id="ts-remaining">--</div><div class="ts-lbl">Remaining</div></div>
+      <div class="today-stat"><div class="ts-val" id="ts-protein">0g</div><div class="ts-lbl">Protein</div></div>
+      <div class="today-stat"><div class="ts-val" id="ts-carbs">0g</div><div class="ts-lbl">Carbs</div></div>
+    </div>
+  </div>
+
+  <!-- ── Manual Log ───────────────────────────────────────────── -->
+  <div class="log-card">
+    <h3>➕ Log a Meal Manually</h3>
+    <div class="log-form">
+      <input id="log-name"     type="text"   placeholder="Meal name" style="flex:2">
+      <input id="log-calories" type="number" placeholder="Calories" min="0">
+      <input id="log-protein"  type="number" placeholder="Protein (g)" min="0">
+      <input id="log-carbs"    type="number" placeholder="Carbs (g)" min="0">
+      <select id="log-type">
+        <option value="breakfast">🌅 Breakfast</option>
+        <option value="lunch">☀️ Lunch</option>
+        <option value="dinner">🌙 Dinner</option>
+        <option value="snack">🍎 Snack</option>
+      </select>
+      <button onclick="logManual()">Log</button>
+    </div>
+  </div>
+
+  <!-- ── Today's Meals List ───────────────────────────────────── -->
+  <div class="meals-logged">
+    <h3>Today's Meals</h3>
+    <div id="meals-list" class="meals-list"></div>
+  </div>
+
+  <!-- ── 7-Day History Chart ──────────────────────────────────── -->
+  <div class="history-card">
+    <h3>📈 7-Day History</h3>
+    <div class="chart-wrap">
+      <div class="bar-chart" id="history-chart"></div>
+    </div>
+    <div class="chart-legend">
+      <span style="background:#2E7D32"></span> Calories Eaten
+      <span style="background:#e5e7eb"></span> Target
+    </div>
+  </div>
+
+  <!-- ── Weekly Nutrition Summary ────────────────────────────── -->
+  <div class="history-card">
+    <h3>🥗 7-Day Nutrition Breakdown</h3>
+    <div id="nutrition-table" class="nutrition-table"></div>
+  </div>
+</div>
+
+<script>
+const DAILY_TARGET = (() => {
+  const p = localStorage.getItem("diet_profile");
+  return p ? JSON.parse(p).target_calories : 2000;
+})();
+
+function today() { return new Date().toISOString().slice(0,10); }
+
+function getLogs() {
+  return JSON.parse(localStorage.getItem("calorie_log") || "{}");
+}
+function saveLogs(logs) {
+  localStorage.setItem("calorie_log", JSON.stringify(logs));
+}
+
+function logManual() {
+  const name     = document.getElementById("log-name").value.trim() || "Unnamed meal";
+  const calories = parseFloat(document.getElementById("log-calories").value) || 0;
+  const protein  = parseFloat(document.getElementById("log-protein").value)  || 0;
+  const carbs    = parseFloat(document.getElementById("log-carbs").value)    || 0;
+  const mealType = document.getElementById("log-type").value;
+
+  const logs = getLogs();
+  const t    = today();
+  if (!logs[t]) logs[t] = [];
+  logs[t].push({ name, calories, protein, carbs, total_fat:0, meal_type:mealType, logged_at: new Date().toISOString() });
+  saveLogs(logs);
+
+  // Clear form
+  ["log-name","log-calories","log-protein","log-carbs"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  renderAll();
+}
+
+function deleteLog(date, idx) {
+  const logs = getLogs();
+  if (logs[date]) {
+    logs[date].splice(idx, 1);
+    saveLogs(logs);
+    renderAll();
+  }
+}
+
+function renderAll() {
+  renderToday();
+  renderHistory();
+  renderNutritionTable();
+}
+
+function renderToday() {
+  const logs    = getLogs();
+  const t       = today();
+  const meals   = logs[t] || [];
+  const eaten   = meals.reduce((s,m) => s + (m.calories||0), 0);
+  const protein = meals.reduce((s,m) => s + (m.protein||0), 0);
+  const carbs   = meals.reduce((s,m) => s + (m.carbs||0), 0);
+  const remaining = DAILY_TARGET - eaten;
+  const pct     = Math.min(100, Math.round((eaten / DAILY_TARGET) * 100));
+
+  document.getElementById("today-date").textContent = new Date().toLocaleDateString("en-US", { weekday:"long", month:"long", day:"numeric" });
+  document.getElementById("today-goal-text").textContent = `Daily goal: ${DAILY_TARGET} kcal`;
+  document.getElementById("ts-eaten").textContent    = Math.round(eaten);
+  document.getElementById("ts-remaining").textContent= Math.round(remaining);
+  document.getElementById("ts-protein").textContent  = Math.round(protein) + "g";
+  document.getElementById("ts-carbs").textContent    = Math.round(carbs) + "g";
+  document.getElementById("ring-pct").textContent    = pct + "%";
+
+  // Ring
+  const circumference = 2 * Math.PI * 50;
+  const offset = circumference * (1 - pct / 100);
+  const circle = document.getElementById("ring-circle");
+  circle.style.strokeDashoffset = offset;
+  circle.style.stroke = pct > 110 ? "#e74c3c" : pct > 90 ? "#f39c12" : "#2E7D32";
+
+  // Meals list
+  const MEAL_EMOJI = { breakfast:"🌅", lunch:"☀️", dinner:"🌙", snack:"🍎" };
+  const list = document.getElementById("meals-list");
+  if (!meals.length) {
+    list.innerHTML = `<div class="empty-log">No meals logged today. Use the form above or log from your meal plan.</div>`;
+    return;
+  }
+  list.innerHTML = meals.map((m, i) => `
+    <div class="logged-meal">
+      <span class="lm-emoji">${MEAL_EMOJI[m.meal_type] || "🍽️"}</span>
+      <div class="lm-info">
+        <div class="lm-name">${m.name}</div>
+        <div class="lm-meta">${Math.round(m.calories)} kcal · P:${Math.round(m.protein||0)}g · C:${Math.round(m.carbs||0)}g</div>
+      </div>
+      <button class="lm-del" onclick="deleteLog('${t}',${i})">🗑</button>
+    </div>`).join("");
+}
+
+function renderHistory() {
+  const logs = getLogs();
+  const chart = document.getElementById("history-chart");
+  const days  = [];
+  for (let i = 6; i >= 0; i--) {
+    const d  = new Date(); d.setDate(d.getDate() - i);
+    const k  = d.toISOString().slice(0,10);
+    const lbl= d.toLocaleDateString("en-US",{weekday:"short"});
+    const kcal = (logs[k]||[]).reduce((s,m) => s + (m.calories||0), 0);
+    days.push({ label: lbl, kcal: Math.round(kcal), isToday: i === 0 });
+  }
+  const maxKcal = Math.max(DAILY_TARGET * 1.2, ...days.map(d => d.kcal));
+  chart.innerHTML = days.map(d => {
+    const pct  = (d.kcal / maxKcal) * 100;
+    const tpct = (DAILY_TARGET / maxKcal) * 100;
+    const color= d.kcal > DAILY_TARGET * 1.1 ? "#e74c3c" : d.isToday ? "#1B5E20" : "#2E7D32";
+    return `
+      <div class="bar-col">
+        <div class="bar-wrap">
+          <div class="target-line" style="bottom:${tpct}%"></div>
+          <div class="bar-fill" style="height:${pct}%;background:${color}" title="${d.kcal} kcal"></div>
+        </div>
+        <div class="bar-label">${d.label}</div>
+        <div class="bar-kcal">${d.kcal}</div>
+      </div>`;
+  }).join("");
+}
+
+function renderNutritionTable() {
+  const logs  = getLogs();
+  const table = document.getElementById("nutrition-table");
+  const rows  = [];
+  for (let i = 6; i >= 0; i--) {
+    const d   = new Date(); d.setDate(d.getDate() - i);
+    const k   = d.toISOString().slice(0,10);
+    const meals = logs[k] || [];
+    rows.push({
+      date:    d.toLocaleDateString("en-US",{weekday:"short", month:"short", day:"numeric"}),
+      kcal:    Math.round(meals.reduce((s,m) => s+(m.calories||0),0)),
+      protein: Math.round(meals.reduce((s,m) => s+(m.protein||0),0)),
+      carbs:   Math.round(meals.reduce((s,m) => s+(m.carbs||0),0)),
+      meals:   meals.length,
+      isToday: i === 0
+    });
+  }
+  table.innerHTML = `
+    <table>
+      <thead><tr><th>Date</th><th>Calories</th><th>vs Target</th><th>Protein</th><th>Carbs</th><th>Meals</th></tr></thead>
+      <tbody>${rows.map(r => {
+        const diff = r.kcal - DAILY_TARGET;
+        const diffStr = diff === 0 ? "On target" : (diff > 0 ? `+${diff}` : `${diff}`);
+        const diffClass = Math.abs(diff) < 100 ? "diff-ok" : diff > 0 ? "diff-over" : "diff-under";
+        return `<tr class="${r.isToday ? 'row-today' : ''}">
+          <td>${r.date}${r.isToday ? " <span class='today-badge'>Today</span>" : ""}</td>
+          <td><strong>${r.kcal}</strong></td>
+          <td class="${diffClass}">${diffStr}</td>
+          <td>${r.protein}g</td>
+          <td>${r.carbs}g</td>
+          <td>${r.meals}</td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table>`;
+}
+
+window.addEventListener("DOMContentLoaded", renderAll);
+</script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+/* ── Reset & Base ────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --green:   #2E7D32;
+  --green-l: #4CAF50;
+  --green-xl:#E8F5E9;
+  --dark:    #1a1a2e;
+  --text:    #2d2d2d;
+  --muted:   #6b7280;
+  --border:  #e5e7eb;
+  --card-bg: #ffffff;
+  --bg:      #f9fafb;
+  --radius:  12px;
+  --shadow:  0 2px 12px rgba(0,0,0,.08);
+  --red:     #e74c3c;
+  --orange:  #f39c12;
+}
+body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+a { text-decoration:none; color:inherit; }
+h4 { font-size:14px; font-weight:700; margin-bottom:10px; }
+
+/* ── Navbar ──────────────────────────────────────────────────── */
+.navbar { background:#fff; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:100; }
+.nav-inner { max-width:1100px; margin:0 auto; padding:0 24px; height:60px; display:flex; align-items:center; justify-content:space-between; }
+.logo { font-size:20px; font-weight:700; color:var(--green); }
+.nav-links { display:flex; gap:24px; }
+.nav-links a { font-size:14px; color:var(--muted); font-weight:500; transition:color .2s; }
+.nav-links a:hover,.nav-links a.active { color:var(--green); }
+
+/* ── Page wrap ───────────────────────────────────────────────── */
+.page-wrap { max-width:1100px; margin:0 auto; padding:32px 24px; }
+.page-title { font-size:26px; font-weight:800; margin-bottom:24px; }
+.sub { color:var(--muted); font-size:14px; margin-top:4px; }
+
+/* ── Hero ────────────────────────────────────────────────────── */
+.diet-hero { background:linear-gradient(135deg,#1B5E20 0%,#2E7D32 55%,#388E3C 100%); color:white; padding:72px 24px 80px; }
+.hero-inner { max-width:640px; margin:0 auto; text-align:center; }
+.diet-hero h1 { font-size:44px; font-weight:800; line-height:1.15; margin-bottom:16px; }
+.diet-hero p  { font-size:17px; opacity:.88; margin-bottom:36px; line-height:1.6; }
+.hero-actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+.btn-primary  { background:white; color:var(--green); padding:14px 28px; border-radius:10px; font-size:15px; font-weight:700; border:none; cursor:pointer; display:inline-block; transition:transform .15s; }
+.btn-primary:hover { transform:translateY(-2px); }
+.btn-outline  { background:transparent; color:white; padding:14px 28px; border-radius:10px; font-size:15px; font-weight:700; border:2px solid rgba(255,255,255,.5); cursor:pointer; display:inline-block; }
+.btn-outline:hover { background:rgba(255,255,255,.1); }
+
+/* ── Features ────────────────────────────────────────────────── */
+.features { padding:60px 24px; }
+.container { max-width:1100px; margin:0 auto; }
+.section-center-title { font-size:26px; font-weight:800; text-align:center; margin-bottom:36px; }
+.feature-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; }
+.feature-card { background:white; border-radius:var(--radius); padding:24px; border:1px solid var(--border); box-shadow:var(--shadow); }
+.fc-icon { font-size:32px; margin-bottom:12px; }
+.feature-card h3 { font-size:17px; font-weight:700; margin-bottom:8px; }
+.feature-card p  { font-size:14px; color:var(--muted); line-height:1.6; margin-bottom:12px; }
+.fc-link { color:var(--green); font-size:13px; font-weight:600; }
+
+/* ── Quick BMI ───────────────────────────────────────────────── */
+.quick-bmi { background:var(--green-xl); padding:48px 24px; }
+.quick-bmi-inner { display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
+.quick-bmi-inner h2 { font-size:22px; font-weight:700; }
+.quick-form { display:flex; gap:8px; flex-wrap:wrap; }
+.quick-form input { padding:10px 14px; border:1px solid var(--border); border-radius:8px; font-size:14px; width:140px; outline:none; }
+.quick-form button { background:var(--green); color:white; border:none; padding:10px 24px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; }
+.q-result { background:white; padding:12px 20px; border-radius:8px; border:1px solid var(--border); font-size:15px; display:flex; flex-direction:column; gap:4px; }
+
+/* ── Two-col layout (BMI page) ───────────────────────────────── */
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:start; }
+@media(max-width:768px) { .two-col { grid-template-columns:1fr; } }
+
+/* ── Form Card ───────────────────────────────────────────────── */
+.form-card { background:white; border-radius:var(--radius); padding:28px; border:1px solid var(--border); box-shadow:var(--shadow); }
+.form-card h2 { font-size:20px; font-weight:800; margin-bottom:4px; }
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:20px 0; }
+.field { display:flex; flex-direction:column; gap:6px; }
+.field.full { grid-column:1/-1; }
+.field label { font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; }
+.field input,.field select { padding:10px 12px; border:1.5px solid var(--border); border-radius:8px; font-size:14px; outline:none; }
+.field input:focus,.field select:focus { border-color:var(--green-l); }
+
+.goal-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+.goal-opt  { display:flex; flex-direction:column; align-items:center; cursor:pointer; }
+.goal-opt input[type="radio"] { display:none; }
+.goal-opt span { background:var(--bg); border:1.5px solid var(--border); border-radius:8px; padding:8px 4px; text-align:center; font-size:12px; font-weight:600; line-height:1.3; width:100%; transition:all .2s; }
+.goal-opt span small { font-weight:400; color:var(--muted); font-size:10px; }
+.goal-opt input:checked + span { background:var(--green-xl); border-color:var(--green); color:var(--green); }
+
+.btn-analyse { width:100%; background:var(--green); color:white; border:none; padding:14px; border-radius:10px; font-size:16px; font-weight:700; cursor:pointer; transition:background .2s; }
+.btn-analyse:hover { background:var(--green-l); }
+
+/* ── Results Panel ───────────────────────────────────────────── */
+.results-panel { display:flex; flex-direction:column; gap:16px; }
+
+/* BMI Card */
+.bmi-card { background:white; border-radius:var(--radius); padding:20px; border:1px solid var(--border); box-shadow:var(--shadow); }
+.bmi-top  { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.bmi-num  { font-size:52px; font-weight:900; color:var(--green); }
+.bmi-label{ font-size:12px; color:var(--muted); }
+.bmi-cat  { padding:8px 16px; border-radius:99px; font-size:14px; font-weight:700; }
+.status-success { background:#d4edda; color:#155724; }
+.status-warning { background:#fff3cd; color:#856404; }
+.status-danger  { background:#f8d7da; color:#721c24; }
+.bmi-bar-wrap { position:relative; margin-bottom:8px; }
+.bmi-bar  { display:flex; border-radius:99px; overflow:hidden; height:18px; margin-bottom:6px; }
+.bmi-seg  { position:relative; display:flex; align-items:center; justify-content:center; }
+.bmi-seg span { font-size:9px; color:white; font-weight:600; white-space:nowrap; }
+.bmi-needle { position:absolute; top:-4px; width:3px; height:26px; background:#1a1a2e; border-radius:2px; transform:translateX(-50%); transition:left .6s ease; }
+.bmi-scale { display:flex; justify-content:space-between; font-size:10px; color:var(--muted); padding:0 2px; }
+
+/* Stats */
+.stats-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.stat-box  { background:white; border-radius:var(--radius); padding:14px 16px; border:1px solid var(--border); box-shadow:var(--shadow); }
+.stat-val  { font-size:20px; font-weight:800; color:var(--green); }
+.stat-lbl  { font-size:11px; color:var(--muted); margin-top:3px; }
+
+/* Macros */
+.macro-card { background:white; border-radius:var(--radius); padding:20px; border:1px solid var(--border); box-shadow:var(--shadow); }
+.macro-row  { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.macro-name { font-size:13px; font-weight:600; width:80px; flex-shrink:0; }
+.macro-bar-wrap { flex:1; background:var(--border); border-radius:99px; height:10px; overflow:hidden; }
+.macro-bar  { height:100%; border-radius:99px; transition:width .5s ease; }
+.protein-bar { background:#e74c3c; }
+.carbs-bar   { background:#f39c12; }
+.fat-bar     { background:#3498db; }
+.macro-val  { font-size:13px; font-weight:700; width:40px; text-align:right; }
+
+/* Meal split */
+.meal-split-card { background:white; border-radius:var(--radius); padding:20px; border:1px solid var(--border); box-shadow:var(--shadow); }
+.split-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; }
+.split-item { background:var(--green-xl); border-radius:8px; padding:10px 6px; text-align:center; }
+.split-emoji{ font-size:20px; margin-bottom:4px; }
+.split-meal { font-size:11px; font-weight:600; color:var(--muted); text-transform:capitalize; }
+.split-kcal { font-size:14px; font-weight:700; color:var(--green); margin-top:3px; }
+
+/* Tips */
+.tips-card { background:white; border-radius:var(--radius); padding:20px; border:1px solid var(--border); box-shadow:var(--shadow); }
+.tips-card ul { list-style:none; display:flex; flex-direction:column; gap:8px; }
+.tips-card li { font-size:13px; color:var(--text); padding-left:20px; position:relative; line-height:1.5; }
+.tips-card li::before { content:"✓"; position:absolute; left:0; color:var(--green); font-weight:700; }
+
+.btn-plan { display:block; background:var(--green); color:white; text-align:center; padding:14px; border-radius:10px; font-size:15px; font-weight:700; margin-top:8px; }
+
+/* ── Meal Plan Page ───────────────────────────────────────────── */
+.pref-bar   { background:white; border-bottom:1px solid var(--border); padding:16px 24px; position:sticky; top:60px; z-index:50; }
+.pref-inner { max-width:1100px; margin:0 auto; display:flex; gap:16px; align-items:flex-end; flex-wrap:wrap; }
+.pref-field { display:flex; flex-direction:column; gap:4px; }
+.pref-field label { font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; }
+.pref-field input,.pref-field select { padding:8px 12px; border:1.5px solid var(--border); border-radius:8px; font-size:13px; outline:none; min-width:180px; }
+.btn-generate { background:var(--green); color:white; border:none; padding:10px 24px; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.profile-banner { max-width:1100px; margin:12px auto 0; display:flex; gap:24px; font-size:13px; color:var(--muted); }
+.profile-banner span strong { color:var(--text); }
+
+/* Plan grid */
+.plan-grid { max-width:1100px; margin:24px auto; padding:0 24px; display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:20px; }
+.day-card   { background:white; border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow); overflow:hidden; }
+.day-header { padding:14px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; background:var(--green-xl); }
+.day-header h3 { font-size:16px; font-weight:800; color:var(--green); }
+.day-totals { text-align:right; font-size:12px; }
+.kcal-ok    { font-weight:700; color:var(--green); }
+.kcal-over  { font-weight:700; color:var(--red); }
+.vs-target  { color:var(--muted); font-size:11px; }
+.day-meals  { display:flex; flex-direction:column; gap:0; }
+.meal-card  { padding:12px 16px; border-bottom:1px solid var(--border); }
+.meal-card:last-child { border-bottom:none; }
+.meal-type-tag { font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; margin-bottom:4px; }
+.meal-name  { font-size:13px; font-weight:600; color:var(--text); cursor:pointer; line-height:1.4; margin-bottom:6px; }
+.meal-name:hover { color:var(--green); text-decoration:underline; }
+.meal-meta  { display:flex; gap:8px; font-size:11px; color:var(--muted); margin-bottom:8px; flex-wrap:wrap; }
+.kcal-badge { background:var(--green-xl); color:var(--green); padding:2px 8px; border-radius:99px; font-weight:700; }
+.meal-actions { display:flex; gap:6px; }
+.meal-actions button { background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:4px 10px; font-size:11px; cursor:pointer; }
+.meal-actions button:hover { background:var(--green-xl); }
+.day-macro-strip { padding:8px 16px; background:var(--bg); font-size:12px; color:var(--muted); display:flex; gap:12px; border-top:1px solid var(--border); }
+
+/* Loading */
+.plan-loading { display:flex; flex-direction:column; align-items:center; padding:80px 24px; gap:16px; }
+.spin-circle  { width:40px; height:40px; border:4px solid var(--border); border-top-color:var(--green); border-radius:50%; animation:spin .8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.plan-loading p { color:var(--muted); font-size:14px; }
+
+.no-profile { background:white; border-radius:var(--radius); padding:48px 24px; text-align:center; border:1px solid var(--border); max-width:500px; margin:40px auto; }
+.no-profile h3 { margin-bottom:12px; }
+.no-profile a { color:var(--green); font-weight:600; }
+
+/* Weekly summary */
+.weekly-summary { max-width:1100px; margin:24px auto; padding:0 24px 40px; }
+.weekly-summary h3 { font-size:20px; font-weight:800; margin-bottom:16px; }
+.summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+.sum-box  { background:white; border-radius:var(--radius); padding:16px; border:1px solid var(--border); text-align:center; }
+.sum-val  { font-size:22px; font-weight:800; color:var(--green); }
+.sum-lbl  { font-size:11px; color:var(--muted); margin-top:3px; }
+
+/* ── Tracker Page ────────────────────────────────────────────── */
+.today-card { background:white; border-radius:var(--radius); padding:24px; border:1px solid var(--border); box-shadow:var(--shadow); margin-bottom:20px; }
+.today-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; }
+.today-header h3 { font-size:20px; font-weight:800; }
+.today-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.today-stat { background:var(--green-xl); border-radius:10px; padding:12px; text-align:center; }
+.ts-val { font-size:22px; font-weight:800; color:var(--green); }
+.ts-lbl { font-size:11px; color:var(--muted); margin-top:2px; }
+
+/* Ring */
+.today-ring-wrap { position:relative; width:100px; height:100px; flex-shrink:0; }
+.ring-svg  { width:100px; height:100px; }
+.ring-text { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:11px; color:var(--muted); font-weight:600; }
+.ring-text div:first-child { font-size:16px; font-weight:800; color:var(--green); }
+
+/* Log form */
+.log-card  { background:white; border-radius:var(--radius); padding:20px; border:1px solid var(--border); box-shadow:var(--shadow); margin-bottom:20px; }
+.log-card h3 { font-size:16px; font-weight:700; margin-bottom:14px; }
+.log-form  { display:flex; gap:8px; flex-wrap:wrap; }
+.log-form input,.log-form select { padding:9px 12px; border:1.5px solid var(--border); border-radius:8px; font-size:13px; outline:none; flex:1; min-width:100px; }
+.log-form input[type=number] { max-width:120px; }
+.log-form button { background:var(--green); color:white; border:none; padding:9px 20px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; }
+
+/* Meals logged */
+.meals-logged { background:white; border-radius:var(--radius); padding:20px; border:1px solid var(--border); box-shadow:var(--shadow); margin-bottom:20px; }
+.meals-logged h3 { font-size:16px; font-weight:700; margin-bottom:14px; }
+.meals-list { display:flex; flex-direction:column; gap:8px; }
+.empty-log { color:var(--muted); font-size:14px; text-align:center; padding:24px; }
+.logged-meal { display:flex; align-items:center; gap:12px; padding:10px 12px; background:var(--bg); border-radius:8px; border:1px solid var(--border); }
+.lm-emoji { font-size:20px; flex-shrink:0; }
+.lm-info  { flex:1; }
+.lm-name  { font-size:14px; font-weight:600; }
+.lm-meta  { font-size:12px; color:var(--muted); margin-top:2px; }
+.lm-del   { background:none; border:none; cursor:pointer; font-size:16px; color:var(--muted); }
+
+/* Bar Chart */
+.history-card { background:white; border-radius:var(--radius); padding:20px; border:1px solid var(--border); box-shadow:var(--shadow); margin-bottom:20px; }
+.history-card h3 { font-size:16px; font-weight:700; margin-bottom:16px; }
+.chart-wrap { overflow-x:auto; }
+.bar-chart  { display:flex; gap:12px; align-items:flex-end; height:180px; padding:0 8px; min-width:400px; }
+.bar-col    { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.bar-wrap   { flex:1; width:100%; position:relative; display:flex; align-items:flex-end; }
+.bar-fill   { width:100%; border-radius:6px 6px 0 0; transition:height .4s ease; min-height:4px; }
+.target-line { position:absolute; left:0; right:0; height:2px; background:var(--border); z-index:1; }
+.bar-label  { font-size:11px; color:var(--muted); font-weight:600; }
+.bar-kcal   { font-size:10px; color:var(--muted); }
+.chart-legend { display:flex; gap:16px; font-size:12px; color:var(--muted); margin-top:12px; }
+.chart-legend span { width:12px; height:12px; display:inline-block; border-radius:2px; margin-right:4px; vertical-align:middle; }
+
+/* Nutrition table */
+.nutrition-table table { width:100%; border-collapse:collapse; font-size:13px; }
+.nutrition-table th { text-align:left; padding:10px 12px; font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; border-bottom:2px solid var(--border); }
+.nutrition-table td { padding:10px 12px; border-bottom:1px solid var(--border); }
+.row-today td { background:var(--green-xl); font-weight:600; }
+.today-badge { background:var(--green); color:white; font-size:10px; padding:1px 6px; border-radius:99px; margin-left:6px; }
+.diff-ok    { color:var(--green); font-weight:600; }
+.diff-over  { color:var(--red); font-weight:600; }
+.diff-under { color:var(--orange); font-weight:600; }
+
+/* ── Modal ───────────────────────────────────────────────────── */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px; }
+.modal { background:white; border-radius:16px; width:100%; max-width:640px; max-height:85vh; overflow-y:auto; position:relative; padding:32px; }
+.modal-close { position:absolute; top:16px; right:16px; background:var(--bg); border:none; width:32px; height:32px; border-radius:50%; font-size:16px; cursor:pointer; color:var(--muted); }
+.modal-title { font-size:22px; font-weight:800; margin-bottom:10px; }
+.modal-meta  { display:flex; gap:16px; color:var(--muted); font-size:13px; margin-bottom:20px; flex-wrap:wrap; }
+.nutrition-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:20px; }
+.nutr-box   { background:var(--green-xl); border-radius:8px; padding:10px; text-align:center; }
+.nutr-val   { font-size:18px; font-weight:700; color:var(--green); }
+.nutr-label { font-size:11px; color:var(--muted); margin-top:2px; }
+.ingr-list  { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
+.ingr-pill  { background:var(--bg); border:1px solid var(--border); border-radius:99px; padding:4px 12px; font-size:13px; }
+.steps-list { list-style:none; counter-reset:step; }
+.steps-list li { counter-increment:step; padding:10px 0 10px 40px; position:relative; border-bottom:1px solid var(--border); font-size:14px; line-height:1.6; }
+.steps-list li::before { content:counter(step); position:absolute; left:0; top:10px; width:26px; height:26px; background:var(--green); color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; }
+
+.hidden { display:none !important; }
+@media(max-width:600px) {
+  .today-stats { grid-template-columns:repeat(2,1fr); }
+  .nutrition-grid { grid-template-columns:repeat(2,1fr); }
+  .goal-grid { grid-template-columns:repeat(3,1fr); }
+  .split-grid { grid-template-columns:repeat(2,1fr); }
+}

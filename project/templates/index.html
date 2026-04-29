@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DietAI — Personalised Diet Recommendation</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="logo" href="/">🥦 DietAI</a>
+    <div class="nav-links">
+      <a href="/" class="active">Home</a>
+      <a href="/bmi">BMI Check</a>
+      <a href="/plan">Meal Plan</a>
+      <a href="/tracker">Tracker</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Hero ───────────────────────────────────────────────────── -->
+<section class="diet-hero">
+  <div class="hero-inner">
+    <h1>Your AI-Powered<br>Diet Companion</h1>
+    <p>Enter your height, weight, and age — get your BMI, personalised calorie targets, and a full 7-day meal plan from 230,000+ real recipes.</p>
+    <div class="hero-actions">
+      <a href="/bmi" class="btn-primary">📊 Check My BMI →</a>
+      <a href="/plan" class="btn-outline">📅 See Meal Plans</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Feature Cards ──────────────────────────────────────────── -->
+<section class="features">
+  <div class="container">
+    <h2 class="section-center-title">How It Works</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="fc-icon">📊</div>
+        <h3>BMI Analysis</h3>
+        <p>Enter height, weight, age, activity level. Get BMI, category (underweight / healthy / overweight / obese), ideal weight range, and TDEE in seconds.</p>
+        <a href="/bmi" class="fc-link">Try it →</a>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">🎯</div>
+        <h3>Calorie & Macro Targets</h3>
+        <p>Choose your goal — lose weight, maintain, or gain muscle. We calculate your exact daily calorie target and protein / carbs / fat split using the Mifflin-St Jeor formula.</p>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">📅</div>
+        <h3>7-Day Meal Plan</h3>
+        <p>Get a complete weekly plan with breakfast, lunch, dinner, and snack — all matched to your calorie target from real Food.com recipes. Swap any meal you don't like.</p>
+        <a href="/plan" class="fc-link">Get Plan →</a>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">🥗</div>
+        <h3>Diet Preferences</h3>
+        <p>Filter plans by vegetarian, vegan, gluten-free, low-carb, diabetic-friendly, high-protein, and more. Exclude specific allergens or disliked ingredients.</p>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">📈</div>
+        <h3>Calorie Tracker</h3>
+        <p>Log every meal, track daily calorie and macro intake, and view a 7-day history chart. See whether you're hitting your targets day by day.</p>
+        <a href="/tracker" class="fc-link">Track →</a>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">💡</div>
+        <h3>Personalised Health Tips</h3>
+        <p>Based on your BMI category and goal, get evidence-based tips on nutrition, exercise frequency, food choices, and lifestyle changes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Quick BMI Widget ────────────────────────────────────────── -->
+<section class="quick-bmi">
+  <div class="container">
+    <div class="quick-bmi-inner">
+      <div>
+        <h2>Quick BMI Check</h2>
+        <p>Get your BMI result in 5 seconds</p>
+      </div>
+      <div class="quick-form">
+        <input id="q-height" type="number" placeholder="Height (cm)">
+        <input id="q-weight" type="number" placeholder="Weight (kg)">
+        <button onclick="quickBmi()">Calculate</button>
+      </div>
+      <div id="q-result" class="q-result hidden"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+async function quickBmi() {
+  const h = parseFloat(document.getElementById("q-height").value);
+  const w = parseFloat(document.getElementById("q-weight").value);
+  if (!h || !w) { alert("Enter both height and weight"); return; }
+
+  const bmi  = w / ((h/100)**2);
+  let cat, color;
+  if      (bmi < 18.5) { cat="Underweight"; color="#f39c12"; }
+  else if (bmi < 25)   { cat="Healthy Weight"; color="#2ecc71"; }
+  else if (bmi < 30)   { cat="Overweight"; color="#f39c12"; }
+  else                 { cat="Obese"; color="#e74c3c"; }
+
+  const res = document.getElementById("q-result");
+  res.classList.remove("hidden");
+  res.innerHTML = `
+    <div style="color:${color}"><strong>BMI: ${bmi.toFixed(1)}</strong> — ${cat}</div>
+    <a href="/bmi" style="color:#2E7D32;font-size:13px">Get full analysis & meal plan →</a>`;
+}
+</script>
+</body>
+</html>

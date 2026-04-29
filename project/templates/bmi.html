@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMI & Health Analysis — DietAI</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="logo" href="/">🥦 DietAI</a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/bmi" class="active">BMI Check</a>
+      <a href="/plan">Meal Plan</a>
+      <a href="/tracker">Tracker</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="two-col">
+
+    <!-- ── Left: Input Form ────────────────────────────────────── -->
+    <div class="form-card">
+      <h2>📊 Health Analysis</h2>
+      <p class="sub">Enter your details to get BMI, ideal weight, calorie target, and a personalised diet plan.</p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Height (cm)</label>
+          <input id="height" type="number" placeholder="e.g. 170" min="100" max="250">
+        </div>
+        <div class="field">
+          <label>Weight (kg)</label>
+          <input id="weight" type="number" placeholder="e.g. 70" min="30" max="300">
+        </div>
+        <div class="field">
+          <label>Age</label>
+          <input id="age" type="number" placeholder="e.g. 25" min="10" max="100">
+        </div>
+        <div class="field">
+          <label>Gender</label>
+          <select id="gender">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Activity Level</label>
+          <select id="activity">
+            <option value="sedentary">Sedentary (desk job, no exercise)</option>
+            <option value="light">Light (1–3 days/week)</option>
+            <option value="moderate" selected>Moderate (3–5 days/week)</option>
+            <option value="active">Active (6–7 days/week)</option>
+            <option value="very_active">Very Active (athlete / physical job)</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Health Goal</label>
+          <div class="goal-grid">
+            <label class="goal-opt">
+              <input type="radio" name="goal" value="lose_fast"> <span>Lose Fast<br><small>−750 kcal/day</small></span>
+            </label>
+            <label class="goal-opt">
+              <input type="radio" name="goal" value="lose" checked> <span>Lose Weight<br><small>−500 kcal/day</small></span>
+            </label>
+            <label class="goal-opt">
+              <input type="radio" name="goal" value="maintain"> <span>Maintain<br><small>±0 kcal/day</small></span>
+            </label>
+            <label class="goal-opt">
+              <input type="radio" name="goal" value="gain"> <span>Gain Muscle<br><small>+300 kcal/day</small></span>
+            </label>
+            <label class="goal-opt">
+              <input type="radio" name="goal" value="gain_fast"> <span>Bulk Up<br><small>+500 kcal/day</small></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-analyse" onclick="analyse()">
+        ▶ Analyse My Health
+      </button>
+    </div>
+
+    <!-- ── Right: Results Panel ────────────────────────────────── -->
+    <div id="results-panel" class="results-panel hidden">
+
+      <!-- BMI Gauge -->
+      <div class="bmi-card" id="bmi-card">
+        <div class="bmi-top">
+          <div>
+            <div class="bmi-num" id="bmi-num">--</div>
+            <div class="bmi-label">BMI</div>
+          </div>
+          <div class="bmi-cat" id="bmi-cat"></div>
+        </div>
+        <div class="bmi-bar-wrap">
+          <div class="bmi-bar">
+            <div class="bmi-seg" style="background:#e74c3c;width:14%"><span>Severe</span></div>
+            <div class="bmi-seg" style="background:#f39c12;width:10%"><span>Under</span></div>
+            <div class="bmi-seg" style="background:#2ecc71;width:20%"><span>Normal</span></div>
+            <div class="bmi-seg" style="background:#f39c12;width:20%"><span>Over</span></div>
+            <div class="bmi-seg" style="background:#e74c3c;width:36%"><span>Obese</span></div>
+          </div>
+          <div class="bmi-needle" id="bmi-needle"></div>
+          <div class="bmi-scale"><span>10</span><span>18.5</span><span>25</span><span>30</span><span>40</span><span>50</span></div>
+        </div>
+      </div>
+
+      <!-- Stats grid -->
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="s-target">--</div>
+          <div class="stat-lbl">Target Calories/day</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="s-bmr">--</div>
+          <div class="stat-lbl">Basal Metabolic Rate</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="s-tdee">--</div>
+          <div class="stat-lbl">TDEE (Maintenance)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="s-ideal">--</div>
+          <div class="stat-lbl">Ideal Weight Range</div>
+        </div>
+      </div>
+
+      <!-- Macro targets -->
+      <div class="macro-card">
+        <h4>Daily Macro Targets</h4>
+        <div class="macro-row">
+          <span class="macro-name">🥩 Protein</span>
+          <div class="macro-bar-wrap">
+            <div class="macro-bar protein-bar" id="bar-protein"></div>
+          </div>
+          <span class="macro-val" id="val-protein">--g</span>
+        </div>
+        <div class="macro-row">
+          <span class="macro-name">🌾 Carbs</span>
+          <div class="macro-bar-wrap">
+            <div class="macro-bar carbs-bar" id="bar-carbs"></div>
+          </div>
+          <span class="macro-val" id="val-carbs">--g</span>
+        </div>
+        <div class="macro-row">
+          <span class="macro-name">🧈 Fat</span>
+          <div class="macro-bar-wrap">
+            <div class="macro-bar fat-bar" id="bar-fat"></div>
+          </div>
+          <span class="macro-val" id="val-fat">--g</span>
+        </div>
+      </div>
+
+      <!-- Meal split -->
+      <div class="meal-split-card">
+        <h4>Recommended Meal Split</h4>
+        <div class="split-grid" id="split-grid"></div>
+      </div>
+
+      <!-- Health tips -->
+      <div class="tips-card">
+        <h4>💡 Personalised Tips</h4>
+        <ul id="tips-list"></ul>
+      </div>
+
+      <a href="/plan" class="btn-plan">📅 Generate My Weekly Meal Plan →</a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let lastProfile = null;
+
+async function analyse() {
+  const height   = parseFloat(document.getElementById("height").value);
+  const weight   = parseFloat(document.getElementById("weight").value);
+  const age      = parseInt(document.getElementById("age").value);
+  const gender   = document.getElementById("gender").value;
+  const activity = document.getElementById("activity").value;
+  const goal     = document.querySelector('input[name="goal"]:checked')?.value || "maintain";
+
+  if (!height || !weight || !age) {
+    alert("Please fill in height, weight, and age.");
+    return;
+  }
+
+  const res  = await fetch("/api/bmi", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ height, weight, age, gender, activity, goal })
+  });
+  const data = await res.json();
+  lastProfile = data;
+  localStorage.setItem("diet_profile", JSON.stringify(data));
+  renderResults(data);
+}
+
+function renderResults(d) {
+  document.getElementById("results-panel").classList.remove("hidden");
+
+  // BMI gauge
+  document.getElementById("bmi-num").textContent = d.bmi;
+  const catEl = document.getElementById("bmi-cat");
+  catEl.textContent = d.category;
+  catEl.className = `bmi-cat status-${d.status}`;
+
+  // Needle: map BMI 10–50 to 0–100%
+  const pct = Math.min(100, Math.max(0, ((d.bmi - 10) / 40) * 100));
+  document.getElementById("bmi-needle").style.left = pct + "%";
+
+  // Stats
+  document.getElementById("s-target").textContent = d.target_calories + " kcal";
+  document.getElementById("s-bmr").textContent    = d.bmr + " kcal";
+  document.getElementById("s-tdee").textContent   = d.tdee + " kcal";
+  document.getElementById("s-ideal").textContent  = `${d.ideal_weight_low}–${d.ideal_weight_high} kg`;
+
+  // Macros
+  const maxG = Math.max(d.macros.protein_g, d.macros.carbs_g, d.macros.fat_g);
+  function setMacro(id, barId, val) {
+    document.getElementById(id).textContent = val + "g";
+    document.getElementById(barId).style.width = ((val / maxG) * 100) + "%";
+  }
+  setMacro("val-protein", "bar-protein", d.macros.protein_g);
+  setMacro("val-carbs",   "bar-carbs",   d.macros.carbs_g);
+  setMacro("val-fat",     "bar-fat",     d.macros.fat_g);
+
+  // Meal split
+  const splitGrid = document.getElementById("split-grid");
+  const emojis = { breakfast:"🌅", lunch:"☀️", dinner:"🌙", snack:"🍎" };
+  splitGrid.innerHTML = Object.entries(d.meal_split).map(([meal, kcal]) => `
+    <div class="split-item">
+      <div class="split-emoji">${emojis[meal]}</div>
+      <div class="split-meal">${meal.charAt(0).toUpperCase()+meal.slice(1)}</div>
+      <div class="split-kcal">${kcal} kcal</div>
+    </div>`).join("");
+
+  // Tips
+  document.getElementById("tips-list").innerHTML =
+    d.tips.map(t => `<li>${t}</li>`).join("");
+
+  document.getElementById("results-panel").scrollIntoView({ behavior: "smooth" });
+}
+</script>
+<script src="{{ url_for('static', filename='css/../js/diet.js') }}"></script>
+</body>
+</html>

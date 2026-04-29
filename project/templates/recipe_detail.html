@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ recipe.name }} - DietAI</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="logo" href="/">DietAI</a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/bmi">BMI Check</a>
+      <a href="/plan">Meal Plan</a>
+      <a href="/tracker">Tracker</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="bmi-card">
+    <div class="bmi-top">
+      <div>
+        <h2>{{ loop_emoji }} {{ recipe.name }}</h2>
+        <p class="sub">{{ recipe.description }}</p>
+      </div>
+      <div class="bmi-cat status-success">{{ recipe.avg_rating }} stars</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val">{{ recipe.calories|round|int }}</div><div class="stat-lbl">Calories</div></div>
+      <div class="stat-box"><div class="stat-val">{{ recipe.protein|round|int }}g</div><div class="stat-lbl">Protein</div></div>
+      <div class="stat-box"><div class="stat-val">{{ recipe.carbs|round|int }}g</div><div class="stat-lbl">Carbs</div></div>
+      <div class="stat-box"><div class="stat-val">{{ recipe.total_fat|round|int }}g</div><div class="stat-lbl">Fat</div></div>
+    </div>
+
+    <h3>Ingredients</h3>
+    <div class="ingr-list">
+      {% for ingredient in recipe.ingredients_list %}
+      <span class="ingr-pill">{{ ingredient }}</span>
+      {% endfor %}
+    </div>
+
+    <h3>Steps</h3>
+    <ol class="steps-list">
+      {% for step in recipe.steps_list %}
+      <li>{{ step }}</li>
+      {% endfor %}
+    </ol>
+  </div>
+</div>
+
+</body>
+</html>

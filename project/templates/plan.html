@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Meal Plan — DietAI</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="logo" href="/">🥦 DietAI</a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/bmi">BMI Check</a>
+      <a href="/plan" class="active">Meal Plan</a>
+      <a href="/tracker">Tracker</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- ── Preferences Bar ─────────────────────────────────────── -->
+  <div class="pref-bar">
+    <div class="pref-inner">
+      <div class="pref-field">
+        <label>Diet Preference</label>
+        <select id="pref-diet">
+          <option value="">No restriction</option>
+          <option value="vegetarian">Vegetarian</option>
+          <option value="vegan">Vegan</option>
+          <option value="gluten-free">Gluten-Free</option>
+          <option value="low-carb">Low-Carb</option>
+          <option value="low-fat">Low-Fat</option>
+          <option value="high-protein">High-Protein</option>
+          <option value="diabetic">Diabetic Friendly</option>
+          <option value="healthy">Healthy</option>
+        </select>
+      </div>
+      <div class="pref-field">
+        <label>Exclude Allergens</label>
+        <input id="pref-exclude" type="text" placeholder="e.g. nuts, dairy, shellfish">
+      </div>
+      <button class="btn-generate" onclick="generatePlan()">
+        🔄 Generate 7-Day Plan
+      </button>
+    </div>
+    <div id="profile-banner" class="profile-banner hidden"></div>
+  </div>
+
+  <!-- ── Loading ─────────────────────────────────────────────── -->
+  <div id="plan-loading" class="plan-loading hidden">
+    <div class="spin-circle"></div>
+    <p>Building your personalised meal plan…</p>
+  </div>
+
+  <!-- ── No Profile Warning ──────────────────────────────────── -->
+  <div id="no-profile" class="no-profile hidden">
+    <h3>⚠️ No health profile found</h3>
+    <p>Please complete the <a href="/bmi">BMI Analysis</a> first so we can tailor your calorie targets.</p>
+  </div>
+
+  <!-- ── Plan Grid ────────────────────────────────────────────── -->
+  <div id="plan-grid" class="plan-grid"></div>
+
+  <!-- ── Weekly Summary ──────────────────────────────────────── -->
+  <div id="weekly-summary" class="weekly-summary hidden">
+    <h3>📊 Weekly Nutrition Summary</h3>
+    <div class="summary-grid" id="summary-grid"></div>
+  </div>
+
+</div>
+
+<!-- ── Recipe Modal ──────────────────────────────────────────── -->
+<div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const MEAL_EMOJI = { breakfast:"🌅", lunch:"☀️", dinner:"🌙", snack:"🍎" };
+let currentPlan = null;
+let currentProfile = null;
+let allUsedIds = [];
+
+function getProfile() {
+  const saved = localStorage.getItem("diet_profile");
+  return saved ? JSON.parse(saved) : null;
+}
+
+async function generatePlan() {
+  const profile = getProfile();
+  if (!profile) {
+    document.getElementById("no-profile").classList.remove("hidden");
+    return;
+  }
+  document.getElementById("no-profile").classList.add("hidden");
+  currentProfile = profile;
+
+  showBanner(profile);
+
+  const diet    = document.getElementById("pref-diet").value;
+  const excRaw  = document.getElementById("pref-exclude").value;
+  const exclude = excRaw ? excRaw.split(",").map(s => s.trim()).filter(Boolean) : [];
+
+  document.getElementById("plan-loading").classList.remove("hidden");
+  document.getElementById("plan-grid").innerHTML = "";
+  document.getElementById("weekly-summary").classList.add("hidden");
+
+  const res  = await fetch("/api/plan", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ profile, diet, exclude })
+  });
+  const data = await res.json();
+
+  document.getElementById("plan-loading").classList.add("hidden");
+
+  if (data.error) { alert(data.error); return; }
+
+  currentPlan = data.plan;
+  allUsedIds  = currentPlan.flatMap(d => Object.values(d.meals).map(m => m.id));
+
+  renderPlan(currentPlan);
+}
+
+function showBanner(profile) {
+  const banner = document.getElementById("profile-banner");
+  banner.classList.remove("hidden");
+  banner.innerHTML = `
+    <span>🎯 Target: <strong>${profile.target_calories} kcal/day</strong></span>
+    <span>BMI: <strong>${profile.bmi}</strong> (${profile.category})</span>
+    <span>Goal: <strong>${profile.goal.replace("_"," ")}</strong></span>`;
+}
+
+function renderPlan(plan) {
+  const grid = document.getElementById("plan-grid");
+  grid.innerHTML = plan.map(day => `
+    <div class="day-card">
+      <div class="day-header">
+        <h3>${day.day}</h3>
+        <div class="day-totals">
+          <span class="${day.totals.calories <= day.totals.target ? 'kcal-ok' : 'kcal-over'}">${Math.round(day.totals.calories)} kcal</span>
+          <span class="vs-target">/ ${day.totals.target} target</span>
+        </div>
+      </div>
+      <div class="day-meals">
+        ${Object.entries(day.meals).map(([type, meal]) => mealCard(day.day, type, meal)).join("")}
+      </div>
+      <div class="day-macro-strip">
+        <span>🥩 ${Math.round(day.totals.protein)}g</span>
+        <span>🌾 ${Math.round(day.totals.carbs)}g</span>
+        <span>🧈 ${Math.round(day.totals.fat)}g</span>
+      </div>
+    </div>`).join("");
+
+  renderWeeklySummary(plan);
+}
+
+function mealCard(dayName, mealType, meal) {
+  return `
+    <div class="meal-card">
+      <div class="meal-type-tag">${MEAL_EMOJI[mealType]} ${mealType}</div>
+      <div class="meal-name" onclick="openRecipeModal(${meal.id})">${meal.name}</div>
+      <div class="meal-meta">
+        <span class="kcal-badge">${Math.round(meal.calories)} kcal</span>
+        <span>P: ${Math.round(meal.protein)}g</span>
+        <span>C: ${Math.round(meal.carbs)}g</span>
+        <span>⏱ ${meal.minutes}m</span>
+      </div>
+      <div class="meal-actions">
+        <button onclick="logMeal('${dayName}', ${JSON.stringify(meal).replace(/'/g,"&apos;")})" title="Log this meal">✅ Log</button>
+        <button onclick="swapMeal('${dayName}', '${mealType}')" title="Swap for alternative">🔄 Swap</button>
+      </div>
+    </div>`;
+}
+
+async function swapMeal(dayName, mealType) {
+  const profile = getProfile();
+  const diet    = document.getElementById("pref-diet").value;
+  const res = await fetch("/api/swap", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ meal_type: mealType, profile, diet, used_ids: allUsedIds })
+  });
+  const data = await res.json();
+  if (!data.meal) { alert("No alternatives found"); return; }
+
+  // Update plan in memory
+  const day = currentPlan.find(d => d.day === dayName);
+  if (day) {
+    allUsedIds.push(data.meal.id);
+    day.meals[mealType] = data.meal;
+    // Recompute daily totals
+    const meals = Object.values(day.meals);
+    day.totals.calories = meals.reduce((s,m) => s + m.calories, 0);
+    day.totals.protein  = meals.reduce((s,m) => s + m.protein, 0);
+    day.totals.carbs    = meals.reduce((s,m) => s + m.carbs, 0);
+    day.totals.fat      = meals.reduce((s,m) => s + m.total_fat, 0);
+  }
+  renderPlan(currentPlan);
+}
+
+function renderWeeklySummary(plan) {
+  const summary = document.getElementById("weekly-summary");
+  const grid    = document.getElementById("summary-grid");
+  summary.classList.remove("hidden");
+
+  const totals = plan.reduce((acc, d) => {
+    acc.calories += d.totals.calories;
+    acc.protein  += d.totals.protein;
+    acc.carbs    += d.totals.carbs;
+    acc.fat      += d.totals.fat;
+    return acc;
+  }, { calories:0, protein:0, carbs:0, fat:0 });
+
+  const avg = k => Math.round(totals[k] / 7);
+  grid.innerHTML = `
+    <div class="sum-box"><div class="sum-val">${Math.round(totals.calories)}</div><div class="sum-lbl">Total Calories</div></div>
+    <div class="sum-box"><div class="sum-val">${avg("calories")}</div><div class="sum-lbl">Avg/Day</div></div>
+    <div class="sum-box"><div class="sum-val">${Math.round(totals.protein)}g</div><div class="sum-lbl">Total Protein</div></div>
+    <div class="sum-box"><div class="sum-val">${Math.round(totals.carbs)}g</div><div class="sum-lbl">Total Carbs</div></div>
+    <div class="sum-box"><div class="sum-val">${Math.round(totals.fat)}g</div><div class="sum-lbl">Total Fat</div></div>
+    <div class="sum-box"><div class="sum-val">${plan.length * 4}</div><div class="sum-lbl">Total Meals</div></div>`;
+}
+
+async function openRecipeModal(id) {
+  const overlay = document.getElementById("modal-overlay");
+  const body    = document.getElementById("modal-body");
+  overlay.classList.remove("hidden");
+  body.innerHTML = `<div class="spinner"><div class="spin-circle"></div></div>`;
+  const res = await fetch(`/api/recipe/${id}`);
+  const r   = await res.json();
+  body.innerHTML = `
+    <h2 class="modal-title">${r.name}</h2>
+    <div class="modal-meta">
+      <span>⭐ ${r.avg_rating}</span>
+      <span>⏱ ${r.minutes} min</span>
+      <span>🔥 ${Math.round(r.calories)} kcal</span>
+    </div>
+    <div class="nutrition-grid">
+      <div class="nutr-box"><div class="nutr-val">${Math.round(r.calories)}</div><div class="nutr-label">Calories</div></div>
+      <div class="nutr-box"><div class="nutr-val">${Math.round(r.protein)}g</div><div class="nutr-label">Protein</div></div>
+      <div class="nutr-box"><div class="nutr-val">${Math.round(r.carbs)}g</div><div class="nutr-label">Carbs</div></div>
+      <div class="nutr-box"><div class="nutr-val">${Math.round(r.total_fat)}g</div><div class="nutr-label">Fat</div></div>
+    </div>
+    <h4>Ingredients</h4>
+    <div class="ingr-list">${r.ingredients.map(i => `<span class="ingr-pill">${i}</span>`).join("")}</div>
+    <h4>Steps</h4>
+    <ol class="steps-list">${(r.steps||[]).map(s => `<li>${s}</li>`).join("")}</ol>`;
+}
+
+function logMeal(dayName, meal) {
+  const today = new Date().toISOString().slice(0,10);
+  const logs  = JSON.parse(localStorage.getItem("calorie_log") || "{}");
+  if (!logs[today]) logs[today] = [];
+  logs[today].push({ ...meal, logged_at: new Date().toISOString() });
+  localStorage.setItem("calorie_log", JSON.stringify(logs));
+
+  // Also send to server tracker
+  fetch("/api/tracker/log", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ date: today, meal })
+  });
+  alert(`✅ ${meal.name} logged! (${Math.round(meal.calories)} kcal)`);
+}
+
+function closeModal() {
+  document.getElementById("modal-overlay").classList.add("hidden");
+}
+
+// Auto-generate if profile exists
+window.addEventListener("DOMContentLoaded", () => {
+  const p = getProfile();
+  if (p) generatePlan();
+  else document.getElementById("no-profile").classList.remove("hidden");
+});
+</script>
+</body>
+</html>
